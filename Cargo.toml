@@ -1,0 +1,23 @@
+[package]
+name = "asciiwall"
+version = "0.1.0"
+description = "An animated ASCII wallpaper for macOS"
+license = "MIT"
+edition = "2024"
+
+[dependencies]
+block2 = "0.6.2"
+fontdue = "0.9.5"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-quartz-core = "0.3.2"
+pollster = "1.0.3"
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.3"
+toml_edit = "0.25.21"
+wgpu = { version = "30.0.2", default-features = false, features = ["std", "parking_lot", "metal", "wgsl"] }
+
+[profile.release]
+lto = "thin"

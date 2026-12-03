@@ -1,0 +1,42 @@
+# asciiwall reloads this file as soon as it changes.
+# `asciiwall set <key> <value>` edits it from the shell and rejects invalid values.
+
+# "image" shows the picture in its own colors with rippling water, "sunset"
+# regrades it with blue water under an orange and purple sky, and "flow" is
+# generative noise. Or the name of a .wgsl file in ~/.config/asciiwall/sources.
+source = "image"
+
+# JPEG or PNG for the "image" and "sunset" sources. Unset or "" shows Hokusai's
+# "The Great Wave off Kanagawa" (Metropolitan Museum of Art, public domain).
+# image = "~/Pictures/wallpaper.jpg"
+
+# false draws the picture smoothly, with no characters.
+dither = true
+
+# Characters the converter may use. Each cell gets the one whose shape best
+# matches the picture underneath it. Include a space for empty cells.
+charset = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+
+# Character height in points.
+cell_size = 10
+
+# "source" colors each character with the source's own color. Otherwise a
+# "#rrggbb" color, or a list of colors graded from the faintest cells to the
+# densest (blended in OKLab), e.g. ["#223249", "#7E9CD8", "#DCD7BA"].
+foreground = "source"
+background = "#16111F"
+
+# false: light characters on a dark background. true: characters are ink on a
+# light background, so darker areas get denser characters.
+invert = false
+
+# How dense the brightest areas get, from 0.1 to 1. Lower is calmer.
+density = 0.55
+
+# How strongly character colors are lifted to make up for the gaps between
+# glyphs, from 0.5 to 3. Colors never clip, so hue and saturation hold.
+brightness = 1.25
+
+fps = 12
+speed = 1.0
+paused = false
