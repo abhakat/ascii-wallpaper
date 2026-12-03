@@ -15,7 +15,7 @@ const GREAT_WAVE: &[u8] = include_bytes!("../assets/great-wave.jpg");
 const SURFACE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Bgra8Unorm;
 const OFFSCREEN_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 const FRAME_UNIFORM_SIZE: u64 = 32;
-const STYLE_UNIFORM_SIZE: u64 = 48 + 16 * INK_LEVELS as u64;
+const STYLE_UNIFORM_SIZE: u64 = 64 + 16 * INK_LEVELS as u64;
 
 /// Draws each display in three passes: the source shader renders SUB x SUB
 /// samples per character cell, the match pass picks the glyph whose shape best
@@ -456,6 +456,10 @@ fn style_uniform(config: &Config, atlas: &glyphs::GlyphAtlas) -> Vec<f32> {
         config.brightness,
         config.ramp.chars().count() as f32,
         if config.mode == Mode::Dither { 1.0 } else { 0.0 },
+        config.backdrop,
+        0.0,
+        0.0,
+        0.0,
     ];
     style.extend(ink.iter().flat_map(|rgb| [rgb[0], rgb[1], rgb[2], 1.0]));
     style

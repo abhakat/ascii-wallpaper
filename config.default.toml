@@ -31,6 +31,10 @@ cell_size = 10
 foreground = "source"
 background = "#16111F"
 
+# How much of the picture shows through behind each character, from 0 (a flat
+# background) to 1. Keeps the picture's colors true where characters are sparse.
+backdrop = 0.4
+
 # false: light characters on a dark background. true: characters are ink on a
 # light background, so darker areas get denser characters.
 invert = false

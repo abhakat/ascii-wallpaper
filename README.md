@@ -40,6 +40,7 @@ Settings live in `~/.config/asciiwall/config.toml`. The running app reloads the 
 | `cell_size` | `10` | Character height in points |
 | `foreground` | `"source"` | `"source"`, one `"#rrggbb"`, or a list of colors graded from faint to dense cells |
 | `background` | `"#16111F"` | Color behind the characters |
+| `backdrop` | `0.4` | How much of the picture shows behind each character, so colors stay true where characters are sparse |
 | `invert` | `false` | `true` treats characters as dark ink, for use with a light `background` |
 | `density` | `0.55` | How dense the brightest areas get; lower is calmer |
 | `brightness` | `1.25` | How much character colors are lifted, without clipping |

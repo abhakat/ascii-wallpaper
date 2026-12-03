@@ -10,6 +10,7 @@ struct Style {
     brightness: f32,
     ramp_count: f32,
     shape_every_cell: f32,
+    backdrop: f32,
     ink: array<vec4f, 32>,
 }
 

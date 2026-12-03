@@ -21,6 +21,7 @@ pub struct Config {
     pub cell_size: f32,
     pub foreground: Ink,
     pub background: Rgb,
+    pub backdrop: f32,
     pub invert: bool,
     pub density: f32,
     pub brightness: f32,
@@ -85,6 +86,9 @@ impl Config {
         }
         if !(4.0..=96.0).contains(&config.cell_size) {
             return Err("cell_size must be between 4 and 96".into());
+        }
+        if !(0.0..=1.0).contains(&config.backdrop) {
+            return Err("backdrop must be between 0 and 1".into());
         }
         if !(0.1..=1.0).contains(&config.density) {
             return Err("density must be between 0.1 and 1".into());

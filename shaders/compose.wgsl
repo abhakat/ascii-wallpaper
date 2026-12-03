@@ -8,5 +8,6 @@ fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     let glyph = u32(found.a * 255.0 + 0.5);
     let inner = min(vec2u(pos.xy - vec2f(cell) * style.cell), vec2u(style.cell) - 1u);
     let coverage = textureLoad(atlas, vec2u(glyph * u32(style.cell.x) + inner.x, inner.y), 0).r;
-    return vec4f(mix(style.background, found.rgb, coverage), 1.0);
+    let behind = mix(style.background, found.rgb, style.backdrop);
+    return vec4f(mix(behind, found.rgb, coverage), 1.0);
 }
