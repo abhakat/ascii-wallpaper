@@ -6,7 +6,7 @@ It ships with Hokusai's *The Great Wave off Kanagawa*: the water ripples, and ev
 
 ![The Great Wave in ASCII, original colors](docs/original-ascii.jpg)
 
-| `source = "sunset"` | `dither = false` |
+| `source = "sunset"`, `mode = "dither"` | `mode = "smooth"` |
 | --- | --- |
 | ![Sunset grade in ASCII](docs/sunset-ascii.jpg) | ![The print without characters](docs/original.jpg) |
 
@@ -22,7 +22,7 @@ asciiwall login on     # start at every login
 
 ## Use
 
-The ▒ menu has **Pause**, **Dither** (characters on or off), **Set as Still Wallpaper**, **Settings…** and **Quit**.
+The ▒ menu has **Pause**, the three modes (**No ASCII**, **ASCII**, **ASCII + Dither**), **Set as Still Wallpaper**, **Settings…** and **Quit**.
 
 While it runs, asciiwall also sets the macOS desktop picture to a still of the same render, so the menu bar, widgets and Mission Control match. **Set as Still Wallpaper** leaves that still in place and quits, so nothing keeps running.
 
@@ -34,8 +34,9 @@ Settings live in `~/.config/asciiwall/config.toml`. The running app reloads the 
 | --- | --- | --- |
 | `source` | `"image"` | `image` (the picture in its own colors), `sunset` (blue water under an orange and purple sky), `flow` (generative noise), or a plugin name |
 | `image` | the Great Wave | Any JPEG or PNG, for `image` and `sunset` |
-| `dither` | `true` | `false` draws the picture smoothly, with no characters |
-| `charset` | printable ASCII | Characters the converter may choose from |
+| `mode` | `"ascii"` | `smooth` (no characters), `ascii` (steady ramp characters in flat areas, shaped characters at edges) or `dither` (shaped characters in every cell) |
+| `ramp` | `" .:-=+*#%@"` | Flat-area characters in `ascii` mode, faintest to densest |
+| `charset` | printable ASCII | Characters for edges, and for every cell in `dither` mode |
 | `cell_size` | `10` | Character height in points |
 | `foreground` | `"source"` | `"source"`, one `"#rrggbb"`, or a list of colors graded from faint to dense cells |
 | `background` | `"#16111F"` | Color behind the characters |
@@ -81,9 +82,9 @@ flowchart LR
 
     subgraph app ["asciiwall run"]
         timer["timer at fps,<br/>1 Hz when hidden or paused"] --> sample
-        sample["Sample pass<br/>source at 4×4 points per cell"] --> match["Match pass<br/>closest glyph shape per cell"]
+        sample["Sample pass<br/>source at 4×4 points per cell"] --> match["Match pass<br/>ramp character, or closest<br/>glyph shape at edges"]
         match --> compose["Compose pass<br/>draw the glyphs"]
-        sample -.->|dither off| window
+        sample -.->|mode = smooth| window
         compose --> window["desktop-level window<br/>on every display"]
     end
 
@@ -91,7 +92,7 @@ flowchart LR
 ```
 
 - **Sample:** the source shader runs at 4×4 points inside every character cell.
-- **Match:** each cell's 16 samples are compared with a 4×4 coverage map of every glyph in `charset`, and the closest shape wins. That is why edges come out as `/`, `_` and `'` rather than a flat brightness ramp.
+- **Match:** a cell whose 16 samples are nearly even takes one `ramp` character by brightness, so flat areas stay steady. A cell with an edge inside it is compared with a 4×4 coverage map of every glyph in `charset`, and the closest shape wins, which is why outlines come out as `/`, `_` and `'`. In `dither` mode every cell is shape-matched.
 - **Compose:** glyphs are drawn from a Menlo atlas rasterized at the display's native resolution.
 
 When windows cover the whole desktop, the display sleeps, or the wallpaper is paused, rendering stops and the timer drops to once a second.

@@ -10,11 +10,16 @@ source = "image"
 # "The Great Wave off Kanagawa" (Metropolitan Museum of Art, public domain).
 # image = "~/Pictures/wallpaper.jpg"
 
-# false draws the picture smoothly, with no characters.
-dither = true
+# "smooth" draws the picture with no characters. "ascii" uses one steady ramp
+# character per brightness in flat areas and shape-matched characters at edges.
+# "dither" shape-matches every cell, for a busier, textured look.
+mode = "ascii"
 
-# Characters the converter may use. Each cell gets the one whose shape best
-# matches the picture underneath it. Include a space for empty cells.
+# Characters for flat areas in "ascii" mode, from faintest to densest.
+ramp = " .:-=+*#%@"
+
+# Characters for edges, and for every cell in "dither" mode. Each cell gets the
+# one whose shape best matches the picture underneath it. Include a space.
 charset = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
 
 # Character height in points.

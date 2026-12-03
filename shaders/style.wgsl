@@ -8,6 +8,8 @@ struct Style {
     invert: f32,
     density: f32,
     brightness: f32,
+    ramp_count: f32,
+    shape_every_cell: f32,
     ink: array<vec4f, 32>,
 }
 

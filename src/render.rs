@@ -5,7 +5,7 @@ use std::ptr::NonNull;
 use wgpu::rwh::{AppKitDisplayHandle, AppKitWindowHandle, RawDisplayHandle, RawWindowHandle};
 
 use crate::color;
-use crate::config::{Config, INK_LEVELS, Ink};
+use crate::config::{Config, INK_LEVELS, Ink, Mode};
 use crate::glyphs::{self, SUB};
 
 const STYLE_SHADER: &str = include_str!("../shaders/style.wgsl");
@@ -46,7 +46,7 @@ pub struct Display {
 }
 
 struct Passes {
-    dither: bool,
+    characters: bool,
     sample_uv: [f32; 2],
     samples_view: wgpu::TextureView,
     matched_view: wgpu::TextureView,
@@ -192,7 +192,7 @@ impl Renderer {
         config: &Config,
     ) -> Passes {
         let cell_height = (f64::from(config.cell_size) * scale).round() as u32;
-        let atlas = glyphs::rasterize(&config.charset, cell_height);
+        let atlas = glyphs::rasterize(&format!("{}{}", config.charset, config.ramp), cell_height);
         let grid = [size[0].div_ceil(atlas.cell_width), size[1].div_ceil(atlas.cell_height)];
 
         let atlas_view = self.texture(
@@ -229,7 +229,7 @@ impl Renderer {
             wgpu::BindingResource::TextureView(&matched_view),
             wgpu::BindingResource::TextureView(&atlas_view),
         );
-        let sample_uv = if config.dither {
+        let sample_uv = if config.mode != Mode::Smooth {
             [
                 atlas.cell_width as f32 / SUB as f32 / size[0] as f32,
                 atlas.cell_height as f32 / SUB as f32 / size[1] as f32,
@@ -238,7 +238,7 @@ impl Renderer {
             [1.0 / size[0] as f32, 1.0 / size[1] as f32]
         };
         Passes {
-            dither: config.dither,
+            characters: config.mode != Mode::Smooth,
             sample_uv,
             samples_view,
             matched_view,
@@ -341,7 +341,7 @@ impl Renderer {
         ];
         self.queue.write_buffer(frame_buffer, 0, &f32_bytes(&uniforms));
         let mut encoder = self.device.create_command_encoder(&Default::default());
-        if passes.dither {
+        if passes.characters {
             draw(
                 &mut encoder,
                 &passes.samples_view,
@@ -446,7 +446,7 @@ fn style_uniform(config: &Config, atlas: &glyphs::GlyphAtlas) -> Vec<f32> {
     let mut style = vec![
         atlas.cell_width as f32,
         atlas.cell_height as f32,
-        atlas.count as f32,
+        config.charset.chars().count() as f32,
         use_source_color,
         background[0],
         background[1],
@@ -454,8 +454,8 @@ fn style_uniform(config: &Config, atlas: &glyphs::GlyphAtlas) -> Vec<f32> {
         if config.invert { 1.0 } else { 0.0 },
         config.density,
         config.brightness,
-        0.0,
-        0.0,
+        config.ramp.chars().count() as f32,
+        if config.mode == Mode::Dither { 1.0 } else { 0.0 },
     ];
     style.extend(ink.iter().flat_map(|rgb| [rgb[0], rgb[1], rgb[2], 1.0]));
     style

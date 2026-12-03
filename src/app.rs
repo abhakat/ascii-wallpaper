@@ -19,7 +19,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSDate, NSNotification, NSNotificationCenter, NSObject, NSObjectProtocol, NSString, NSTimer};
 use objc2_quartz_core::CAMetalLayer;
 
-use crate::config::{self, Config};
+use crate::config::{self, Config, Mode};
 use crate::desktop;
 use crate::render::{Display, Renderer};
 use crate::sources;
@@ -283,12 +283,17 @@ impl Wallpaper {
     fn update_menu(&self) {
         let title = if self.config.paused { "Resume" } else { "Pause" };
         self.menu_items.pause.setTitle(&NSString::from_str(title));
-        let state = if self.config.dither {
-            NSControlStateValueOn
-        } else {
-            NSControlStateValueOff
-        };
-        self.menu_items.dither.setState(state);
+        for (item, mode) in [
+            (&self.menu_items.smooth, Mode::Smooth),
+            (&self.menu_items.ascii, Mode::Ascii),
+            (&self.menu_items.dither, Mode::Dither),
+        ] {
+            item.setState(if self.config.mode == mode {
+                NSControlStateValueOn
+            } else {
+                NSControlStateValueOff
+            });
+        }
     }
 }
 
@@ -314,12 +319,19 @@ define_class!(
             }
         }
 
-        #[unsafe(method(toggleDither:))]
-        fn toggle_dither(&self, _sender: Option<&AnyObject>) {
-            let dither = Config::load().map(|c| c.dither).unwrap_or(true);
-            if let Err(e) = crate::set("dither", if dither { "false" } else { "true" }) {
-                log(&format!("dither: {e}"));
-            }
+        #[unsafe(method(setModeSmooth:))]
+        fn set_mode_smooth(&self, _sender: Option<&AnyObject>) {
+            set_mode("smooth");
+        }
+
+        #[unsafe(method(setModeAscii:))]
+        fn set_mode_ascii(&self, _sender: Option<&AnyObject>) {
+            set_mode("ascii");
+        }
+
+        #[unsafe(method(setModeDither:))]
+        fn set_mode_dither(&self, _sender: Option<&AnyObject>) {
+            set_mode("dither");
         }
 
         #[unsafe(method(setStill:))]
@@ -347,6 +359,8 @@ impl MenuActions {
 
 struct MenuItems {
     pause: Retained<NSMenuItem>,
+    smooth: Retained<NSMenuItem>,
+    ascii: Retained<NSMenuItem>,
     dither: Retained<NSMenuItem>,
 }
 
@@ -370,13 +384,31 @@ fn status_item(mtm: MainThreadMarker, actions: &MenuActions) -> (Retained<NSStat
         entry
     };
     let pause = entry("Pause", sel!(togglePause:), "", Some(actions));
-    let dither = entry("Dither", sel!(toggleDither:), "", Some(actions));
+    menu.addItem(&NSMenuItem::separatorItem(mtm));
+    let smooth = entry("No ASCII", sel!(setModeSmooth:), "", Some(actions));
+    let ascii = entry("ASCII", sel!(setModeAscii:), "", Some(actions));
+    let dither = entry("ASCII + Dither", sel!(setModeDither:), "", Some(actions));
+    menu.addItem(&NSMenuItem::separatorItem(mtm));
     entry("Set as Still Wallpaper", sel!(setStill:), "", Some(actions));
     entry("Settings…", sel!(openSettings:), ",", Some(actions));
     menu.addItem(&NSMenuItem::separatorItem(mtm));
     entry("Quit", sel!(terminate:), "q", None);
     item.setMenu(Some(&menu));
-    (item, MenuItems { pause, dither })
+    (
+        item,
+        MenuItems {
+            pause,
+            smooth,
+            ascii,
+            dither,
+        },
+    )
+}
+
+fn set_mode(mode: &str) {
+    if let Err(e) = crate::set("mode", &format!("\"{mode}\"")) {
+        log(&format!("mode: {e}"));
+    }
 }
 
 fn single_instance_lock() -> Result<File, String> {

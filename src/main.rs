@@ -13,7 +13,7 @@ use std::process::ExitCode;
 use config::Config;
 
 const USAGE: &str = "\
-asciiwall: an animated ASCII dither wallpaper for macOS
+asciiwall: an animated ASCII wallpaper for macOS
 
 usage:
   asciiwall run                 start the wallpaper and menu bar icon

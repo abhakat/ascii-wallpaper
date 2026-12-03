@@ -7,6 +7,7 @@ use crate::color::Rgb;
 
 const DEFAULT_CONFIG: &str = include_str!("../config.default.toml");
 pub const MAX_CHARSET_LEN: usize = 128;
+pub const MAX_RAMP_LEN: usize = 32;
 pub const INK_LEVELS: usize = 32;
 
 #[derive(Deserialize, Clone, PartialEq)]
@@ -14,8 +15,9 @@ pub const INK_LEVELS: usize = 32;
 pub struct Config {
     pub source: String,
     pub image: Option<String>,
-    pub dither: bool,
+    pub mode: Mode,
     pub charset: String,
+    pub ramp: String,
     pub cell_size: f32,
     pub foreground: Ink,
     pub background: Rgb,
@@ -25,6 +27,14 @@ pub struct Config {
     pub fps: f64,
     pub speed: f32,
     pub paused: bool,
+}
+
+#[derive(Deserialize, Clone, Copy, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    Smooth,
+    Ascii,
+    Dither,
 }
 
 #[derive(Deserialize, Clone, PartialEq)]
@@ -69,6 +79,9 @@ impl Config {
         let config: Config = effective_table(text)?.try_into().map_err(|e| e.to_string())?;
         if !(2..=MAX_CHARSET_LEN).contains(&config.charset.chars().count()) {
             return Err(format!("charset needs 2 to {MAX_CHARSET_LEN} characters"));
+        }
+        if !(2..=MAX_RAMP_LEN).contains(&config.ramp.chars().count()) {
+            return Err(format!("ramp needs 2 to {MAX_RAMP_LEN} characters"));
         }
         if !(4.0..=96.0).contains(&config.cell_size) {
             return Err("cell_size must be between 4 and 96".into());
